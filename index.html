@@ -630,6 +630,7 @@ h1{
 .add-cert-date{margin:2px 0 0;color:var(--faint);font-size:.78rem;font-weight:500;line-height:1.45}
 .cert-link{
   display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  font:inherit;cursor:pointer;appearance:none;-webkit-appearance:none;
   min-height:42px;margin-top:12px;padding:8px 15px;border-radius:999px;
   background:linear-gradient(135deg,rgba(45,212,191,.18),rgba(255,255,255,.05));
   border:1px solid rgba(94,234,212,.55);color:var(--teal-soft);
@@ -1571,6 +1572,89 @@ body.modal-open{overflow:hidden}
   .email-close:hover{transform:none}
 }
 
+
+/* Certificate viewer: certificates open inside the portfolio,
+   full width, without leaving for the image host */
+.cert-modal{
+  position:fixed;inset:0;z-index:110;
+  display:grid;place-items:center;
+  padding:20px 16px calc(20px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+}
+.cert-modal[hidden]{display:none}
+.cert-backdrop{
+  position:absolute;inset:0;cursor:pointer;
+  background:rgba(3,7,15,.82);
+  backdrop-filter:blur(10px) saturate(1.1);
+  -webkit-backdrop-filter:blur(10px) saturate(1.1);
+  animation:linkedinFade .25s ease both;
+}
+.cert-dialog{
+  position:relative;width:min(980px,100%);
+  max-height:calc(100dvh - 40px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  overflow-y:auto;overscroll-behavior:contain;
+  padding:22px;border-radius:26px;
+  border:1px solid transparent;
+  background:
+    linear-gradient(165deg,rgba(22,34,56,.96),rgba(10,17,31,.96) 58%,rgba(12,26,34,.96)) padding-box,
+    linear-gradient(140deg,rgba(212,175,105,.8),rgba(255,255,255,.16) 34%,rgba(45,212,191,.72) 72%,rgba(139,124,246,.6)) border-box;
+  box-shadow:0 34px 90px rgba(0,0,0,.65),0 0 70px rgba(212,175,105,.14),inset 0 1px 0 rgba(255,255,255,.10);
+  animation:linkedinPop .32s cubic-bezier(.22,.8,.32,1) both;
+}
+.cert-dialog-head{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  margin-bottom:16px;
+}
+.cert-dialog-title{
+  display:flex;align-items:center;gap:11px;min-width:0;
+  font-size:1.18rem;font-weight:800;line-height:1.35;color:#f8fafc;
+  overflow-wrap:break-word;
+}
+.cert-dialog-title .cert-badge{
+  flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;
+  background:rgba(212,175,105,.14);border:1px solid rgba(212,175,105,.5);color:var(--gold-soft);
+  box-shadow:0 0 16px rgba(212,175,105,.2);
+}
+.cert-dialog-title .cert-badge svg{width:19px;height:19px}
+.cert-close{
+  flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.07);
+  color:#f4f8fc;font:inherit;font-size:1.05rem;font-weight:700;line-height:1;cursor:pointer;
+  transition:transform .18s,border-color .18s,background .18s,box-shadow .18s;
+}
+.cert-close:hover{transform:rotate(90deg);border-color:rgba(212,175,105,.85);background:rgba(212,175,105,.14);box-shadow:0 0 20px rgba(212,175,105,.3)}
+.cert-close:active{transform:scale(.94)}
+.cert-shot{
+  position:relative;border-radius:18px;overflow:hidden;background:#ffffff;
+  border:1px solid rgba(255,255,255,.24);
+  box-shadow:0 18px 42px rgba(0,0,0,.42);
+  min-height:220px;display:grid;place-items:center;
+}
+.cert-shot img{display:block;width:100%;height:auto}
+.cert-shot img[hidden]{display:none}
+.cert-status{
+  padding:56px 24px;text-align:center;color:#43536b;
+  font-size:.98rem;font-weight:600;line-height:1.6;
+}
+.cert-status[hidden]{display:none}
+.cert-spinner{
+  width:38px;height:38px;margin:0 auto 16px;border-radius:50%;
+  border:4px solid rgba(15,118,110,.18);border-top-color:#0f766e;
+  animation:certSpin .8s linear infinite;
+}
+@keyframes certSpin{to{transform:rotate(360deg)}}
+@media (max-width:640px){
+  .cert-modal{padding:12px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .cert-dialog{padding:16px;border-radius:22px;max-height:calc(100dvh - 24px - max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .cert-dialog-head{margin-bottom:13px}
+  .cert-dialog-title{font-size:1.02rem}
+  .cert-shot{border-radius:14px;min-height:180px}
+}
+@media (prefers-reduced-motion:reduce){
+  .cert-backdrop,.cert-dialog{animation:none!important}
+  .cert-close:hover{transform:none}
+  .cert-spinner{animation:none!important}
+}
+
 /* ---------- Copy protection ----------
    Text and images cannot be selected, dragged or long-press saved.
    Buttons and links stay fully tappable/clickable, and the Copy
@@ -2042,7 +2126,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>HACCP Level 3</h4>
                   <p class="add-cert-issuer">iCompetent — HACCP Level 3 for Food Manufacturing</p>
                   <p class="add-cert-date">Issued December 2026 · Assessment Score: 100%</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/haccp-level-3.png" target="_blank" rel="noopener" aria-label="View Certificate: HACCP Level 3 (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/haccp-level-3.png" data-cert-title="HACCP Level 3" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: HACCP Level 3">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2051,7 +2135,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>FSSAI Food Safety &amp; Food Labelling</h4>
                   <p class="add-cert-issuer">FoodYaari</p>
                   <p class="add-cert-date">Issued 6 December 2026</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/fssai-food-labelling.jpg" target="_blank" rel="noopener" aria-label="View Certificate: FSSAI Food Safety and Food Labelling (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/fssai-food-labelling.jpg" data-cert-title="FSSAI Food Safety and Food Labelling" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: FSSAI Food Safety and Food Labelling">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2060,7 +2144,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Food Technology &amp; Food Packaging</h4>
                   <p class="add-cert-issuer">FoodYaari</p>
                   <p class="add-cert-date">Issued 12 December 2026</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/food-packaging-techniques.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Food Technology and Food Packaging (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/food-packaging-techniques.jpg" data-cert-title="Food Technology and Food Packaging" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Food Technology and Food Packaging">View Certificate</button>
                 </div>
               </article>
             </div>
@@ -2087,9 +2171,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <p class="add-cert-issuer">Represented the college at university level and progressed to the final round</p>
                   <p class="add-cert-date">University of Mumbai · December 2022</p>
                   <div class="cert-links">
-                    <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/avishkar-final-round.jpg" target="_blank" rel="noopener" aria-label="View Certificate: 17th Avishkar Research Convention, Final Round (opens in new tab)">Final Round ↗</a>
-                    <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/avishkar-zonal-merit.jpg" target="_blank" rel="noopener" aria-label="View Certificate: 17th Avishkar Research Convention, Zonal Merit (opens in new tab)">Zonal Merit ↗</a>
-                    <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/avishkar-zonal-participation.jpg" target="_blank" rel="noopener" aria-label="View Certificate: 17th Avishkar Research Convention, Zonal Participation (opens in new tab)">Zonal Participation ↗</a>
+                    <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/avishkar-final-round.jpg" data-cert-title="17th Avishkar Research Convention, Final Round" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: 17th Avishkar Research Convention, Final Round">Final Round</button>
+                    <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/avishkar-zonal-merit.jpg" data-cert-title="17th Avishkar Research Convention, Zonal Merit" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: 17th Avishkar Research Convention, Zonal Merit">Zonal Merit</button>
+                    <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/avishkar-zonal-participation.jpg" data-cert-title="17th Avishkar Research Convention, Zonal Participation" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: 17th Avishkar Research Convention, Zonal Participation">Zonal Participation</button>
                   </div>
                 </div>
               </article>
@@ -2099,7 +2183,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Research Paper — National Research Conference 2022</h4>
                   <p class="add-cert-issuer">Research paper presented at VIVA College, University of Mumbai</p>
                   <p class="add-cert-date">23 April 2022</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/national-research-conference-2022.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Research Paper, National Research Conference 2022 (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/national-research-conference-2022.jpg" data-cert-title="Research Paper, National Research Conference 2022" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Research Paper, National Research Conference 2022">View Certificate</button>
                 </div>
               </article>
             </div>
@@ -2125,7 +2209,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Introduction to SAP</h4>
                   <p class="add-cert-issuer">Great Learning</p>
                   <p class="add-cert-date">Issued June 2024</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/introduction-to-sap.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Introduction to SAP (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/introduction-to-sap.jpg" data-cert-title="Introduction to SAP" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Introduction to SAP">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2134,7 +2218,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Digital Productivity</h4>
                   <p class="add-cert-issuer">NIIT Foundation</p>
                   <p class="add-cert-date">Issued December 2023</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/digital-productivity.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Digital Productivity (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/digital-productivity.jpg" data-cert-title="Digital Productivity" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Digital Productivity">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2143,7 +2227,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Student Training Programme</h4>
                   <p class="add-cert-issuer">Government of Maharashtra (GoM)</p>
                   <p class="add-cert-date">Issued December 2023</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/student-training-programme.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Student Training Programme (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/student-training-programme.jpg" data-cert-title="Student Training Programme" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Student Training Programme">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2152,7 +2236,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Mushroom Cultivation (SMCSTP01)</h4>
                   <p class="add-cert-issuer">VIVA College of Arts, Commerce and Science</p>
                   <p class="add-cert-date">Issued April 2023</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/mushroom-cultivation.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Mushroom Cultivation (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/mushroom-cultivation.jpg" data-cert-title="Mushroom Cultivation" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Mushroom Cultivation">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2161,7 +2245,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Recent Trends in Research</h4>
                   <p class="add-cert-issuer">VIVA College of Arts, Commerce and Science</p>
                   <p class="add-cert-date">Issued April 2022</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/national-research-conference-2022.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Recent Trends in Research (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/national-research-conference-2022.jpg" data-cert-title="Recent Trends in Research" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Recent Trends in Research">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2171,9 +2255,9 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <p class="add-cert-issuer">National Cadet Corps</p>
                   <p class="add-cert-date">Issued October 2018</p>
                   <div class="cert-links">
-                    <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/ncc-camp-training-1.jpg" target="_blank" rel="noopener" aria-label="View Certificate 1: Camp Training Certificate, NCC (opens in new tab)">View Certificate 1 ↗</a>
-                    <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/ncc-camp-training-2.jpg" target="_blank" rel="noopener" aria-label="View Certificate 2: Camp Training Certificate, NCC (opens in new tab)">View Certificate 2 ↗</a>
-                    <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/ncc-camp-training-3.jpg" target="_blank" rel="noopener" aria-label="View Certificate 3: Camp Training Certificate, NCC (opens in new tab)">View Certificate 3 ↗</a>
+                    <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/ncc-camp-training-1.jpg" data-cert-title="Camp Training Certificate, NCC — Certificate 1" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Camp Training Certificate, NCC — Certificate 1">View Certificate 1</button>
+                    <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/ncc-camp-training-2.jpg" data-cert-title="Camp Training Certificate, NCC — Certificate 2" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Camp Training Certificate, NCC — Certificate 2">View Certificate 2</button>
+                    <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/ncc-camp-training-3.jpg" data-cert-title="Camp Training Certificate, NCC — Certificate 3" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Camp Training Certificate, NCC — Certificate 3">View Certificate 3</button>
                   </div>
                 </div>
               </article>
@@ -2183,7 +2267,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Mithila Painting</h4>
                   <p class="add-cert-issuer">Padmja Welfare Society</p>
                   <p class="add-cert-date">Issued January 2017</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/mithila-painting.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Mithila Painting (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/mithila-painting.jpg" data-cert-title="Mithila Painting" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Mithila Painting">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2192,7 +2276,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                   <h4>Appreciation of Digital Literacy</h4>
                   <p class="add-cert-issuer">National Institute of Open Schooling (NIOS)</p>
                   <p class="add-cert-date">Issued November 2016</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/digital-literacy.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Appreciation of Digital Literacy (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/digital-literacy.jpg" data-cert-title="Appreciation of Digital Literacy" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Appreciation of Digital Literacy">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2200,7 +2284,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                 <div class="add-cert-main">
                   <h4>18-Day Online Gita Saar Course</h4>
                   <p class="add-cert-issuer">International Society for Krishna Consciousness (ISKCON)</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/gita-saar-course.jpg" target="_blank" rel="noopener" aria-label="View Certificate: 18-Day Online Gita Saar Course (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/gita-saar-course.jpg" data-cert-title="18-Day Online Gita Saar Course" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: 18-Day Online Gita Saar Course">View Certificate</button>
                 </div>
               </article>
               <article class="add-cert-card">
@@ -2208,7 +2292,7 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
                 <div class="add-cert-main">
                   <h4>Extension Work</h4>
                   <p class="add-cert-issuer">Department of Lifelong Learning and Extension (DLLE), University of Mumbai</p>
-                  <a class="cert-link" href="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/extension-work-dlle.jpg" target="_blank" rel="noopener" aria-label="View Certificate: Extension Work (opens in new tab)">View Certificate ↗</a>
+                  <button class="cert-link" type="button" data-cert-src="https://raw.githubusercontent.com/ankitthakuronline/certificates/main/extension-work-dlle.jpg" data-cert-title="Extension Work" aria-haspopup="dialog" aria-controls="certModal" aria-label="View certificate: Extension Work">View Certificate</button>
                 </div>
               </article>
             </div>
@@ -2903,6 +2987,96 @@ input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:d
       e.preventDefault();
       return false;
     }
+  });
+})();
+</script>
+
+<!-- Certificate viewer: every View button opens its certificate here,
+     inside the portfolio, instead of leaving for the image host -->
+<div class="cert-modal" id="certModal" hidden>
+  <div class="cert-backdrop" data-cert-close aria-hidden="true"></div>
+  <div class="cert-dialog" role="dialog" aria-modal="true" aria-labelledby="certModalTitle">
+    <div class="cert-dialog-head">
+      <h2 class="cert-dialog-title" id="certModalTitle">
+        <span class="cert-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span>
+        <span id="certModalTitleText">Certificate</span>
+      </h2>
+      <button class="cert-close" type="button" data-cert-close aria-label="Close certificate viewer">&#10005;</button>
+    </div>
+    <div class="cert-shot">
+      <div class="cert-status" id="certStatus" role="status"><div class="cert-spinner" aria-hidden="true"></div>Loading certificate&hellip;</div>
+      <img id="certImage" alt="" hidden>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var modal = document.getElementById('certModal');
+  if(!modal) return;
+  var dialog = modal.querySelector('.cert-dialog');
+  var closeBtn = modal.querySelector('.cert-close');
+  var titleText = document.getElementById('certModalTitleText');
+  var status = document.getElementById('certStatus');
+  var img = document.getElementById('certImage');
+  var lastTrigger = null;
+  var loadToken = 0;
+
+  function openViewer(trigger){
+    var src = trigger.getAttribute('data-cert-src');
+    var title = trigger.getAttribute('data-cert-title') || 'Certificate';
+    if(!src) return;
+    lastTrigger = trigger;
+    titleText.textContent = title;
+    img.alt = 'Certificate: ' + title;
+    img.hidden = true;
+    status.hidden = false;
+    status.innerHTML = '<div class="cert-spinner" aria-hidden="true"></div>Loading certificate\u2026';
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    dialog.scrollTop = 0;
+    closeBtn.focus({preventScroll:true});
+    var token = ++loadToken;
+    var pre = new Image();
+    pre.onload = function(){
+      if(token !== loadToken || modal.hidden) return;
+      img.src = src;
+      img.hidden = false;
+      status.hidden = true;
+      dialog.scrollTop = 0;
+    };
+    pre.onerror = function(){
+      if(token !== loadToken || modal.hidden) return;
+      status.textContent = 'This certificate could not be loaded. Please check your connection and try again.';
+    };
+    pre.src = src;
+  }
+  function closeViewer(){
+    if(modal.hidden) return;
+    loadToken++;
+    modal.hidden = true;
+    document.body.classList.remove('modal-open');
+    img.removeAttribute('src');
+    img.hidden = true;
+    if(lastTrigger) lastTrigger.focus({preventScroll:true});
+    lastTrigger = null;
+  }
+
+  /* View buttons stay on the portfolio: the certificate image is
+     shown in this viewer, never by navigating to its host */
+  document.querySelectorAll('[data-cert-src]').forEach(function(trigger){
+    trigger.addEventListener('click', function(e){
+      e.preventDefault();
+      openViewer(trigger);
+    });
+  });
+  modal.querySelectorAll('[data-cert-close]').forEach(function(el){
+    el.addEventListener('click', closeViewer);
+  });
+  document.addEventListener('keydown', function(e){
+    if(modal.hidden) return;
+    if(e.key === 'Escape'){ e.preventDefault(); closeViewer(); return; }
+    if(e.key === 'Tab'){ e.preventDefault(); closeBtn.focus({preventScroll:true}); }
   });
 })();
 </script>
